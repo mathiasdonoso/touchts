@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+
+# Creates an empty file named <timestamp>_<name>[.ext], like `touch`
+# but with a local-time timestamp prepended.
+
+set -euo pipefail
+
+usage() {
+    echo "usage: touchts <file>..." >&2
+    exit 1
+}
+
+[ $# -ge 1 ] || usage
+
+ts="$(date +%Y%m%d%H%M%S)"
+
+for name in "$@"; do
+    base="${name##*/}"
+    dir="${name%/*}"
+
+    if [ "$dir" = "$name" ]; then
+        path="${ts}_${base}"
+    else
+        path="${dir}/${ts}_${base}"
+    fi
+
+    touch -- "$path"
+    echo "$path"
+done
